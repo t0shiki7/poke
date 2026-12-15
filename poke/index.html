@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>勝敗記録</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="勝敗記録">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f4f6;--card:#fff;--ink:#101013;--sub:#6e6e78;--line:#0000001a;--fill:#0000000d;--glass:#ffffffcc;--ac:#3a63f0;--ac2:#8b5cf6;--on:#fff;--glow:#3a63f02e;--w:#168a45;--d:#6b6b75;--l:#d42b4a;--wt:#16a34a1c;--dt:#6b728024;--lt:#e11d4820;--sh:0 1px 2px #0000000a,0 14px 28px -18px #00000030}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0d;--card:#151517;--ink:#f5f5f7;--sub:#8f8f99;--line:#ffffff1a;--fill:#ffffff14;--glass:#1c1c20cc;--ac:#7b96ff;--ac2:#b69cff;--on:#0b0b12;--glow:#7b96ff33;--w:#3ddc97;--d:#b0b0ba;--l:#ff6b81;--wt:#3ddc9724;--dt:#b0b0ba1f;--lt:#ff6b812b;--sh:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 45% at 90% -8%,var(--glow),transparent 70%)}
+main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.head{order:-2;display:flex;flex-direction:column;gap:10px}
+h1{margin:0 0 0 2px;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:.01em}
+body:not(.ready) #sc{order:-1}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--sh)}
+.cap{font-size:12.5px;font-weight:600;color:var(--sub);letter-spacing:.02em}
+.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.dnav{width:38px;height:38px;border-radius:12px;background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.dnav .i{font-size:18px}
+.dcur{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;min-width:0}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--glow);color:var(--ac)}
+.tag.past{background:var(--fill);color:var(--sub)}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:16px;background:var(--glow);color:var(--ink);font-size:13px;font-weight:600}
+.banner span{min-width:0}
+.mini{background:var(--ac);color:var(--on);padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:20px 18px;background:radial-gradient(90% 130% at 100% 0,var(--glow),transparent 60%),var(--card)}
+.hero>div:last-child{text-align:right}
+#rate{margin-top:2px;font-size:56px;line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,var(--ink) 35%,var(--ac2) 150%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.chip{display:inline-block;margin-top:6px;padding:5px 13px;border-radius:99px;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--fill);color:var(--sub)}
+.chip.up{background:var(--wt);color:var(--w)}.chip.down{background:var(--lt);color:var(--l)}
+.hero.pw{--f:var(--w)}.hero.pd{--f:var(--d)}.hero.pl{--f:var(--l)}
+.hero.pw,.hero.pd,.hero.pl{animation:pulse .7s ease-out}
+@keyframes pulse{from{box-shadow:0 0 0 0 var(--f)}to{box-shadow:0 0 0 16px transparent}}
+.chart{padding:14px 12px 8px}.chart .cap{margin:0 0 6px 6px}
+svg{display:block}.chart svg{width:100%;height:auto}
+svg text{font-size:10px;fill:var(--sub)}
+.gr{stroke:var(--sub);opacity:.4;stroke-width:1;stroke-dasharray:.1 4;stroke-linecap:round}
+.z{stroke:var(--sub);opacity:.7;stroke-dasharray:3 3;stroke-width:.8;stroke-linecap:butt}
+.ln{fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.pt{fill:var(--ac)}.halo{fill:var(--ac);opacity:.2}.ring{stroke:var(--card);stroke-width:2}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.t{border:1px solid var(--line);border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:20px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;font-weight:700}
+.t .i{font-size:22px;margin-bottom:6px}.t b{font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.t.w{background:var(--wt);color:var(--w)}.t.d{background:var(--dt);color:var(--d)}.t.l{background:var(--lt);color:var(--l)}
+.list{padding:4px 18px}
+.list>div,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0}
+.list>div+div,.row+.row{border-top:1px solid var(--line)}
+.list b{font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;background:none;border:0;box-shadow:none}
+.stats>div,.stats>div+div{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh)}
+.stats span{font-size:12.5px;font-weight:600;color:var(--sub)}
+.stats b{font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.hist{padding:14px 14px 10px}
+.hist-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px}
+.hist-h h2{margin:0;font-size:14px;font-weight:700}
+.hlist{display:flex;flex-direction:column;gap:4px;max-height:310px;overflow-y:auto;padding-right:2px}
+.hitem{width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;text-align:left;font-size:14px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.hitem:hover{background:var(--fill)}
+.hitem.act{background:var(--glow);border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+.hdate{display:flex;align-items:center;gap:6px;font-weight:700;min-width:0}
+.hrec{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.hrec b{color:var(--ink)}
+.hdel{min-width:58px;text-align:right;font-size:13px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--fill);color:var(--sub)}
+.hdel.up{background:var(--wt);color:var(--w)}.hdel.down{background:var(--lt);color:var(--l)}
+.row label{font-weight:600;white-space:nowrap}
+.grp{display:flex;gap:8px;align-items:center;flex:1;min-width:0;justify-content:flex-end}
+input{flex:1;min-width:0;max-width:124px;text-align:right;font:inherit;font-size:17px;font-weight:600;padding:9px 12px;border:1px solid transparent;border-radius:12px;background:var(--fill);color:var(--ink);transition:border-color .15s,background .15s}
+input:focus-visible{outline:0;border-color:var(--ac);background:var(--card);box-shadow:0 0 0 3px var(--glow)}
+.foot{margin:0;padding:12px 14px;border-radius:16px;background:var(--fill);font-size:13px;color:var(--sub)}.foot.err{background:var(--lt);color:var(--l)}
+button{font:inherit;border:0;color:inherit;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .15s}
+button:active:not(:disabled){transform:scale(.93);transition-duration:.08s;opacity:.85}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pill{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on);padding:9px 16px;border-radius:99px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px -6px var(--ac)}
+.dng{display:flex;align-items:center;gap:6px;padding:0;color:var(--l);font-weight:600}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:0 max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none}
+.dock::before{content:"";position:absolute;inset:-36px 0 0;background:linear-gradient(to top,var(--bg) 35%,transparent);z-index:-1}
+.dock>div{pointer-events:auto;max-width:448px;margin:0 auto;display:grid;grid-template-columns:64px 1fr 1fr 1fr;gap:8px;padding:8px;background:var(--glass);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);border:1px solid var(--line);border-radius:30px;box-shadow:0 18px 40px -14px #0000004d}
+.dock button{height:64px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700}
+.dock .i{font-size:26px}
+#bw{background:var(--wt);color:var(--w)}#bd{background:var(--dt);color:var(--d)}#bl{background:var(--lt);color:var(--l)}#undo{background:var(--fill);color:var(--ac)}
+dialog{border:1px solid var(--line);border-radius:28px;padding:0;width:min(320px,86vw);background:var(--card);color:var(--ink);text-align:center;box-shadow:0 30px 80px -20px #0008}
+dialog[open]{animation:pop .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+dialog::backdrop{background:#0000006b;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h2{margin:0;padding:22px 20px 6px;font-size:18px}
+dialog p{margin:0;padding:0 20px 18px;font-size:13.5px;color:var(--sub);white-space:pre-line}
+dialog form{display:flex;flex-direction:column-reverse;gap:8px;padding:0 14px 14px}
+dialog form button{padding:13px;font-size:16px;font-weight:700;border-radius:16px;background:var(--fill);color:var(--ink)}
+dialog form #dok{background:var(--lt);color:var(--l)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-win" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-draw" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+<symbol id="i-lose" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-fresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+</defs></svg>
+<main>
+<header class="head">
+ <h1>勝敗記録</h1>
+ <div class="dbar">
+  <button id="prev" class="dnav" aria-label="前の日"><svg class="i"><use href="#i-prev"/></svg></button>
+  <div class="dcur"><span id="dlabel"></span><span id="dtag" class="tag">今日</span></div>
+  <button id="next" class="dnav" aria-label="次の日"><svg class="i"><use href="#i-next"/></svg></button>
+ </div>
+ <div id="pastbar" class="banner" hidden>
+  <span>過去日を閲覧中（記録追加は今日のみ／戻すは可能）</span>
+  <button id="totoday" class="mini">今日へ</button>
+ </div>
+</header>
+<section class="card hero" aria-live="polite">
+ <div><div id="rlabel" class="cap">現レート</div><div id="rate">—</div></div>
+ <div><div class="cap">今回の変動</div><span id="delta" class="chip">—</span></div>
+</section>
+<section class="card chart"><p class="cap">縦軸：レート（pt）／横軸：当日の戦闘回数</p><svg id="ch" viewBox="0 0 360 200" role="img" aria-label="レート推移グラフ"></svg></section>
+<section class="tiles">
+ <div class="t w"><svg class="i"><use href="#i-win"/></svg><b id="w">0</b>勝ち W</div>
+ <div class="t d"><svg class="i"><use href="#i-draw"/></svg><b id="d">0</b>引き分け D</div>
+ <div class="t l"><svg class="i"><use href="#i-lose"/></svg><b id="l">0</b>負け L</div>
+</section>
+<section class="card list stats">
+ <div><span>試合数</span><b id="g">0</b></div>
+ <div><span>勝率</span><b id="wr">0.00%</b></div>
+ <div><span>最大連勝</span><b id="best">0</b></div>
+ <div><span>現在連勝中</span><b id="st">0</b></div>
+</section>
+<section class="card hist">
+ <div class="hist-h"><h2>日別履歴</h2><span class="cap">直近21日間（00:00自動切替）</span></div>
+ <div id="hist" class="hlist" role="list"></div>
+</section>
+<section id="sc" class="card list">
+ <div class="row"><label for="init">初期レート</label><div class="grp"><input id="init" type="number" step="1" placeholder="例 1000"><button id="set" class="pill">設定・更新</button></div></div>
+ <div class="row"><button id="season" class="dng"><svg class="i"><use href="#i-fresh"/></svg>新シーズンを開始</button></div>
+</section>
+<p id="hint" class="foot" aria-live="polite"></p>
+</main>
+<nav class="dock"><div>
+ <button id="undo" aria-label="1つ戻す"><svg class="i"><use href="#i-undo"/></svg>戻す</button>
+ <button id="bw"><svg class="i"><use href="#i-win"/></svg>勝ち</button>
+ <button id="bd"><svg class="i"><use href="#i-draw"/></svg>引き分け</button>
+ <button id="bl"><svg class="i"><use href="#i-lose"/></svg>負け</button>
+</div></nav>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dm"></p><form method="dialog"><button value="cancel">キャンセル</button><button id="dok" value="ok"></button></form></dialog>
+<script src="logic.js"></script>
+<script>
+const OLD_KEY='winlog.v1',KEY='winlog.v2',KEEP=Logic.KEEP_DAYS,$=i=>document.getElementById(i);
+const DOW='日月火水木金土';
+let today=Logic.dateKey(new Date()),selectedDate=today;
+let S={v:2,init:null,archived:{delta:0,streak:0},days:{}};
+try{localStorage.removeItem(OLD_KEY)}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Logic.prune(j,today,KEEP)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
+const fmt=n=>(n>0?'+':'')+n+'pt';
+const fmtDate=k=>{const p=k.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);return `${p[1]}/${p[2]} (${DOW[d.getDay()]})`};
+const hint=(t,e)=>{const h=$('hint');h.textContent=t;h.hidden=!t;h.classList.toggle('err',!!e)};
+const ask=(t,m,ok)=>new Promise(r=>{const d=$('dlg');if(!d.showModal)return r(confirm(t+'\n'+m));$('dt').textContent=t;$('dm').textContent=m;$('dok').textContent=ok;d.returnValue='';d.onclose=()=>r(d.returnValue==='ok');d.showModal()});
+function chart(a){
+ const W=360,H=200,L=40,R=12,T=10,B=24,n=a.length-1,mn=Math.min(...a),mx=Math.max(...a);
+ const sp=Math.max(mx-mn,10),p=10**Math.floor(Math.log10(sp/4)),f=sp/4/p,st=(f<=1?1:f<=2?2:f<=5?5:10)*p;
+ const lo=Math.floor((mn-sp*.05)/st)*st,hi=Math.ceil((mx+sp*.05)/st)*st;
+ const X=i=>L+(W-L-R)*i/Math.max(n,1),Y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+ const pts=a.map((v,i)=>X(i)+','+Y(v)).join(' ');
+ let o='<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac);stop-opacity:.26"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:0"/></linearGradient></defs>';
+ for(let v=lo;v<=hi;v+=st)o+=`<line class="gr${v===0?' z':''}" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+ const sx=Math.ceil(n/5)||1;
+ for(let i=0;i<=n;i+=sx)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${i}</text>`;
+ if(n>0)o+=`<polygon fill="url(#ag)" points="${X(0)},${Y(lo)} ${pts} ${X(n)},${Y(lo)}"/>`;
+ o+=`<polyline class="ln" points="${pts}"/>`;
+ a.forEach((v,i)=>{if(i<n&&n<=60)o+=`<circle class="pt" cx="${X(i)}" cy="${Y(v)}" r="2.2"/>`});
+ o+=`<circle class="halo" cx="${X(n)}" cy="${Y(a[n])}" r="8"/><circle class="pt ring" cx="${X(n)}" cy="${Y(a[n])}" r="4.5"/>`;
+ return o;
+}
+let shown=null,tk=0;
+const hero=document.querySelector('.hero'),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tick(el,to,instant){
+ const from=shown,id=++tk;shown=to;
+ if(instant||from===null||from===to||still()){el.textContent=to+'pt';hero.setAttribute('aria-busy','false');return}
+ hero.setAttribute('aria-busy','true');
+ const t0=performance.now();
+ (function f(t){if(id!==tk)return;const p=Math.min((t-t0)/450,1);el.textContent=(p<1?Math.round(from+(to-from)*(1-(1-p)**3)):to)+'pt';if(p<1)requestAnimationFrame(f);else hero.setAttribute('aria-busy','false')})(t0);
+}
+function pulse(r){if(still())return;hero.classList.remove('pw','pd','pl');void hero.offsetWidth;hero.classList.add('p'+r.toLowerCase())}
+function render(instant){
+ const tl=Logic.timeline(S,today,KEEP);
+ if(!tl.byDate[selectedDate])selectedDate=today;
+ const ok=S.init!==null,isToday=selectedDate===today,s=tl.byDate[selectedDate],n=s.games,has=ok&&n>0;
+ const idx=tl.windowDates.indexOf(selectedDate);
+ document.body.classList.toggle('ready',ok);
+ $('dlabel').textContent=fmtDate(selectedDate);
+ $('dtag').textContent=isToday?'今日':'過去日';
+ $('dtag').className='tag'+(isToday?'':' past');
+ $('prev').disabled=idx<=0;
+ $('next').disabled=idx>=tl.windowDates.length-1;
+ $('pastbar').hidden=isToday;
+ $('rlabel').textContent=isToday?'現レート':'最終レート';
+ ok?tick($('rate'),s.rate,instant):($('rate').textContent='—',shown=null);
+ $('delta').textContent=has?fmt(s.last):'—';
+ $('delta').className='chip'+(has?(s.last>0?' up':s.last<0?' down':''):'');
+ [['g',n],['w',s.w],['d',s.d],['l',s.l],['wr',s.winRate+'%'],['best',s.best],['st',s.streak]].forEach(([k,v])=>$(k).textContent=v);
+ hint(ok?'':'初期レートを入力して「設定・更新」を押すと記録できます。');
+ ['bw','bd','bl'].forEach(k=>$(k).disabled=!ok||!isToday);
+ $('undo').disabled=!n;
+ $('season').disabled=!ok&&!Object.keys(S.days).length&&!S.archived.delta&&!S.archived.streak;
+ $('ch').innerHTML=ok?chart(s.series):'';
+ const rows=[];
+ for(let i=tl.windowDates.length-1;i>=0;i--){
+  const dk=tl.windowDates[i],ds=tl.byDate[dk],act=dk===selectedDate,td=dk===today;
+  const rec=ds.games?`<b>${ds.w}W</b> ${ds.d}D ${ds.l}L`:'記録なし';
+  const dc=ds.games?(ds.delta>0?' up':ds.delta<0?' down':''):'';
+  const dt=ds.games?fmt(ds.delta):'—';
+  rows.push(`<button type="button" class="hitem${act?' act':''}" data-date="${dk}" aria-current="${act?'date':'false'}"><span class="hdate">${fmtDate(dk)}${td?'<span class="tag">今日</span>':''}</span><span class="hrec">${rec}</span><span class="hdel${dc}">${dt}</span></button>`);
+ }
+ $('hist').innerHTML=rows.join('');
+}
+function selectDate(dk,scrollTop){
+ if(dk===selectedDate)return;
+ selectedDate=dk;render(true);
+ if(scrollTop)window.scrollTo({top:0,behavior:still()?'auto':'smooth'});
+}
+const add=r=>{
+ if(S.init===null||selectedDate!==today)return;
+ if(!S.days[today])S.days[today]=[];
+ S.days[today].push(r);save();render(false);pulse(r);
+};
+$('bw').onclick=()=>add('W');$('bd').onclick=()=>add('D');$('bl').onclick=()=>add('L');
+$('undo').onclick=()=>{
+ const arr=S.days[selectedDate];
+ if(!arr||!arr.length)return;
+ arr.pop();
+ if(!arr.length)delete S.days[selectedDate];
+ save();render(false);
+};
+$('prev').onclick=()=>{const prev=Logic.addDays(selectedDate,-1);if(prev>=Logic.addDays(today,-(KEEP-1)))selectDate(prev,false)};
+$('next').onclick=()=>{const next=Logic.addDays(selectedDate,1);if(next<=today)selectDate(next,false)};
+$('totoday').onclick=()=>selectDate(today,false);
+$('hist').onclick=e=>{const b=e.target.closest('button[data-date]');if(b)selectDate(b.dataset.date,true)};
+$('season').onclick=async()=>{
+ if(await ask('新シーズンを開始','全21日間の勝敗履歴・連勝・初期レートをすべて消去し、最初からやり直します。','開始する')){
+  S={v:2,init:null,archived:{delta:0,streak:0},days:{}};
+  selectedDate=today;$('init').value='';save();render(true);
+ }
+};
+$('set').onclick=()=>{
+ const v=$('init').value.trim(),n=Number(v);
+ if(v===''||!Number.isInteger(n)){hint('初期レートは整数で入力してください。',1);return}
+ S.init=n;$('init').value=n;save();render(false);
+};
+$('init').onkeydown=e=>{if(e.key==='Enter')$('set').click()};
+let midnightTimer=0;
+function syncDate(){
+ clearTimeout(midnightTimer);
+ const now=new Date(),nowKey=Logic.dateKey(now);
+ if(nowKey!==today){
+  today=nowKey;
+  S=Logic.prune(S,today,KEEP);
+  selectedDate=today;
+  save();
+  render(true);
+ }
+ const nextMid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,200);
+ midnightTimer=setTimeout(syncDate,Math.max(1000,nextMid-now));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate()});
+window.addEventListener('focus',syncDate);
+$('init').value=S.init===null?'':S.init;
+render(true);
+syncDate();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
